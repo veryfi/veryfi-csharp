@@ -13,12 +13,15 @@ namespace Veryfi.IntegrationTests
             using var source = new CancellationTokenSource(TimeSpan.FromSeconds(120));
             var cancellationToken = source.Token;
 
-            var username = 
-                Environment.GetEnvironmentVariable("VERYFI_USERNAME") ??
-                throw new AssertInconclusiveException("VERYFI_USERNAME environment variable is not found.");
             var apiKey =
                 Environment.GetEnvironmentVariable("VERYFI_API_KEY") ??
                 throw new AssertInconclusiveException("VERYFI_API_KEY environment variable is not found.");
+            // Client-scoped keys (vrfk_...) need no username.
+            var username =
+                Environment.GetEnvironmentVariable("VERYFI_USERNAME") ??
+                (apiKey.StartsWith("vrfk_", StringComparison.Ordinal)
+                    ? (string?)null
+                    : throw new AssertInconclusiveException("VERYFI_USERNAME environment variable is not found."));
             var clientId =
                 Environment.GetEnvironmentVariable("VERYFI_CLIENT_ID") ??
                 throw new AssertInconclusiveException("VERYFI_CLIENT_ID environment variable is not found.");

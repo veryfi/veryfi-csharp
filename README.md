@@ -32,7 +32,7 @@ Install-Package Veryfi
 using Veryfi;
 
 using var client = new HttpClient();
-var api = new VeryfiApi("username", "apiKey", "clientId", client);
+var api = new VeryfiApi(null, "vrfk_yourClientScopedKey", "clientId", client, "clientSecret");
 
 // Get Documents
 var documentsResponse = await api.DocumentsAsync();
@@ -62,6 +62,30 @@ var documentResponse = await api.Documents2Async(
         File_url = url,
         Thinking = DocumentPOSTJSONRequestThinking.Light
     });
+```
+
+### Authentication
+
+The client picks the `Authorization` header from the API key you pass. The `CLIENT-ID` header and,
+when you pass a client secret, the `X-Veryfi-Request-Signature` request signature are sent with
+both kinds of key.
+
+#### Client-scoped keys (recommended)
+
+Client-scoped keys start with `vrfk_`. They belong to your client, not to a user, so no username is
+needed: pass `null`. They are sent as `Authorization: Bearer <key>`.
+
+```cs
+var api = new VeryfiApi(null, "vrfk_yourClientScopedKey", "clientId", client, "clientSecret");
+```
+
+#### Standard keys (legacy)
+
+Any key that does not start with `vrfk_` is a standard key. Standard keys need your username and are
+sent as `Authorization: apikey <username>:<key>`. They keep working.
+
+```cs
+var api = new VeryfiApi("username", "apiKey", "clientId", client, "clientSecret");
 ```
 
 ## Live Example
