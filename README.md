@@ -79,6 +79,12 @@ needed: pass `null`. They are sent as `Authorization: Bearer <key>`.
 var api = new VeryfiApi(null, "vrfk_yourClientScopedKey", "clientId", client, "clientSecret");
 ```
 
+Client-scoped keys work with the v8 API only. Use the v8 methods: `DocumentsAsync`,
+`Documents2Async`–`Documents5Async` and the line-item methods without a `V7` suffix. The v7 methods
+(`GetDocumentsAsync`, `ProcessDocumentAsync`, `GetDocumentAsync`, `UpdateDocumentAsync`,
+`DeleteDocumentAsync` and the `...V7Async` line-item methods) throw `NotSupportedException` with a
+client-scoped key, before any request is sent. To call them, use a standard key.
+
 #### Standard keys (legacy)
 
 Any key that does not start with `vrfk_` is a standard key. Standard keys need your username and are

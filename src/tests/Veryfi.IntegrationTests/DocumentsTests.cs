@@ -50,7 +50,7 @@ namespace Veryfi.IntegrationTests
         [TestMethod]
         public async Task GetDocumentsTestV7()
         {
-            await BaseTests.ApiTestAsync(async (api, cancellationToken) =>
+            await BaseTests.ApiTestV7Async(async (api, cancellationToken) =>
             {
                 var documentsResponse = await api.GetDocumentsAsync(
                     cancellationToken: cancellationToken);
@@ -68,7 +68,7 @@ namespace Veryfi.IntegrationTests
         {
             var url = $"https://raw.githubusercontent.com/veryfi/veryfi-csharp/master/src/tests/Veryfi.IntegrationTests/Assets/{fileName}";
             
-            await BaseTests.ApiTestAsync(async (api, cancellationToken) =>
+            await BaseTests.ApiTestV7Async(async (api, cancellationToken) =>
             {
                 var request = new DocumentUploadOptionsV7()
                 {
@@ -103,7 +103,7 @@ namespace Veryfi.IntegrationTests
                     $"https://raw.githubusercontent.com/veryfi/veryfi-csharp/master/src/tests/Veryfi.IntegrationTests/Assets/{fileName}")
                 .ToArray();
                 
-            await BaseTests.ApiTestAsync(async (api, cancellationToken) =>
+            await BaseTests.ApiTestV7Async(async (api, cancellationToken) =>
             {
                 var request = new DocumentUploadOptionsV7()
                 {
@@ -133,7 +133,7 @@ namespace Veryfi.IntegrationTests
         {
             var file = new H.Resource(fileName);
         
-            await BaseTests.ApiTestAsync(async (api, cancellationToken) =>
+            await BaseTests.ApiTestV7Async(async (api, cancellationToken) =>
             {
                 string[] categories = { "Meals", "Fat" };
                 var documentResponse = await api.ProcessDocumentAsync(

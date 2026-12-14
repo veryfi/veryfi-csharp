@@ -8,6 +8,22 @@ namespace Veryfi.IntegrationTests
 {
     internal static class BaseTests
     {
+        /// <summary>
+        /// Like <see cref="ApiTestAsync"/> for tests of the v7 methods. Client-scoped (vrfk_) keys
+        /// only work with the v8 API, so these tests are skipped when VERYFI_API_KEY is one.
+        /// </summary>
+        public static Task ApiTestV7Async(Func<VeryfiApi, CancellationToken, Task> action)
+        {
+            var apiKey = Environment.GetEnvironmentVariable("VERYFI_API_KEY");
+            if (apiKey != null && apiKey.StartsWith("vrfk_", StringComparison.Ordinal))
+            {
+                throw new AssertInconclusiveException(
+                    "Skipped: v7 methods don't accept client-scoped (vrfk_) API keys.");
+            }
+
+            return ApiTestAsync(action);
+        }
+
         public static async Task ApiTestAsync(Func<VeryfiApi, CancellationToken, Task> action)
         {
             using var source = new CancellationTokenSource(TimeSpan.FromSeconds(120));
