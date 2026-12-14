@@ -6352,7 +6352,7 @@ components:
       in: header
     Authorization:
       type: apiKey
-      description: 'Your Username and API Key makes up an authorization key with the following format: `apikey USERNAME:API_KEY`. You can also find them in the [Keys](https://hub.veryfi.com/api/settings/keys/) section.'
+      description: 'Client-scoped API keys (recommended) start with `vrfk_` and are sent as `Bearer API_KEY`. Standard (legacy) keys are sent with your username as `apikey USERNAME:API_KEY`. You can find your keys in the [Keys](https://hub.veryfi.com/api/settings/keys/) section.'
       name: AUTHORIZATION
       in: header
     Signature:
