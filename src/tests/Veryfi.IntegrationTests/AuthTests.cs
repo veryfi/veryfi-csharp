@@ -21,14 +21,24 @@ namespace Veryfi.IntegrationTests
     {
         private sealed class RecordingHandler : HttpMessageHandler
         {
+            private readonly HttpStatusCode _statusCode;
+
+            public RecordingHandler(HttpStatusCode statusCode = HttpStatusCode.Created)
+            {
+                _statusCode = statusCode;
+            }
+
             public HttpRequestHeaders? Headers { get; private set; }
+
+            public Uri? RequestUri { get; private set; }
 
             protected override Task<HttpResponseMessage> SendAsync(
                 HttpRequestMessage request,
                 CancellationToken cancellationToken)
             {
                 Headers = request.Headers;
-                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Created)
+                RequestUri = request.RequestUri;
+                return Task.FromResult(new HttpResponseMessage(_statusCode)
                 {
                     Content = new StringContent("{}", Encoding.UTF8, "application/json"),
                 });
@@ -104,6 +114,47 @@ namespace Veryfi.IntegrationTests
             headers.GetValues("Client-Id").Single().Should().Be("clientId");
             headers.GetValues("X-Veryfi-Request-Signature").Single().Should().NotBeNullOrEmpty();
             headers.GetValues("X-Veryfi-Request-Timestamp").Single().Should().NotBeNullOrEmpty();
+        }
+
+        private static (VeryfiApi Api, RecordingHandler Handler) CreateGetApi(string? username, string apiKey)
+        {
+            var handler = new RecordingHandler(HttpStatusCode.OK);
+            var api = new VeryfiApi(username, apiKey, "clientId", new HttpClient(handler));
+            return (api, handler);
+        }
+
+        [TestMethod]
+        public async Task V7CallWithClientScopedKeyThrowsBeforeSending()
+        {
+            var (api, handler) = CreateGetApi(null, "vrfk_abc123");
+
+            Func<Task> act = () => api.GetDocumentAsync(42);
+
+            (await act.Should().ThrowAsync<NotSupportedException>())
+                .WithMessage("Client-scoped (vrfk_) API keys only work with the v8 API*");
+            handler.RequestUri.Should().BeNull("the request must not be sent");
+        }
+
+        [TestMethod]
+        public async Task V8CallWithClientScopedKeyIsSent()
+        {
+            var (api, handler) = CreateGetApi(null, "vrfk_abc123");
+
+            await api.Documents3Async(42);
+
+            handler.RequestUri!.AbsolutePath.Should().Be("/api/v8/partner/documents/42");
+            handler.Headers!.Authorization!.Scheme.Should().Be("Bearer");
+        }
+
+        [TestMethod]
+        public async Task V7CallWithLegacyKeyIsSent()
+        {
+            var (api, handler) = CreateGetApi("user", "legacykey");
+
+            await api.GetDocumentAsync(42);
+
+            handler.RequestUri!.AbsolutePath.Should().Be("/api/v7/partner/documents/42");
+            handler.Headers!.Authorization!.Scheme.Should().Be("apikey");
         }
     }
 }
